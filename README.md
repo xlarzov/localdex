@@ -1,66 +1,124 @@
+[🇷🇺 Русский](README.md) | [🇬🇧 English](README_EN.md)
+
 # LocalDex
 
-Run Samsung DeX **entirely on your phone** — no dock, no cable, no computer, no root.
+Запускайте Samsung DeX **целиком на телефоне** — без док-станции, кабеля, компьютера и root.
 
-![The DeX desktop running on-device with several app windows open](docs/images/dex-on-device.jpg)
+![DeX-рабочий стол, запущенный на самом устройстве](docs/images/dex-on-device.jpg)
 
-LocalDex creates a hidden second display on your phone, lets Samsung run the DeX desktop on it, and shows it fullscreen with full mouse-style interaction. Curious how? See the [technical breakdown](docs/TECHNICAL.md).
+LocalDex создаёт скрытый второй дисплей на телефоне, Samsung запускает на нём DeX-рабочий стол, а приложение показывает его на весь экран с полноценным управлением «мышью».
 
-## Requirements
+> **Это форк [sam1am/localdex](https://github.com/sam1am/localdex)** с большим списком доработок — см. [Что изменилось относительно оригинала](#что-изменилось-относительно-оригинала-sam1amlocaldex).
 
-- Samsung device on **One UI 8 or later** (desktop on virtual displays)
-- Android 11+ (wireless debugging)
-- Wi-Fi network (wireless debugging needs an active Wi-Fi connection; no data leaves the device — the connection is phone-to-itself)
+## Скриншоты
 
-## Setup
+| | | |
+|---|---|---|
+| ![Главный экран](screenshots/main.png) | ![Настройки](screenshots/settings.png) | ![Список FPS](screenshots/fps_dropdown.png) |
+| ![Первый запуск](screenshots/first_launch.png) | ![DeX работает](screenshots/dex_running.png) | |
 
-1. Install the APK (`app/build/outputs/apk/debug/app-debug.apk`).
-2. Enable **Developer options** (Settings → About phone → Software information →
-   tap *Build number* 7 times).
-3. Open LocalDex and follow the checklist:
-   - Allow notifications (used to enter the pairing code).
-   - Tap **Start Pairing** — LocalDex opens Developer options; go to
-     **Wireless debugging → Pair device with pairing code**, then type the
-     6-digit code into the LocalDex notification's reply field.
-4. Back in LocalDex: pick a display spec and tap **Start DeX**.
+## Возможности
 
-Pairing is one-time. After the first successful connection LocalDex grants itself `WRITE_SECURE_SETTINGS` (over its own ADB shell) so it can switch wireless debugging back on automatically after a reboot or network change.
+- **Русский и английский интерфейс** — переключатель языка в шапке приложения
+- **Интерфейс в стилистике Kabosu**: серая палитра, полупрозрачные карточки, живой анимированный фон, тёмная тема
+- **Гибкие настройки** — каждая значение это выпадающий список с пресетами и ручным вводом:
+  - Разрешение и DPI: «Авто» (определяется по устройству) или точные значения
+  - **FPS**: «Авто» (частота дисплея телефона), «Без ограничения», 30–240 или своё число
+  - **Битрейт**: «Авто», «Без ограничения», 1–1000 Мбит/с или своё число
+  - **Видеокодек**: Авто (H265 → H264 → AV1 с автопереключением), H264, H265, AV1
+  - **Ориентация**: Авто / Вертикально / Горизонтально — при явном выборе телефон сам поворачивается
+- **Удалённое устройство**: подключение к другому телефону по Wi-Fi, режимы DeX и Mirror
+- Все настройки сохраняются мгновенно и не теряются при смене языка
 
-## Usage
+## Требования
 
-- **Display spec** is `WIDTHxHEIGHT/DPI` (default `1920x1440/240`). Lower DPI = more desktop room; higher DPI = bigger UI.
-- **Input is a virtual mouse**: one finger = click and drag (drag window handles to move windows), two fingers = scroll wheel. **Back** (gesture or key) is forwarded to DeX.
-- The translucent **✕ button** stops the session (with confirmation). **Tap-and-hold to drag it** anywhere — it starts in the top-right corner.
-- Leave the viewer with Home; the session keeps running. Return (or stop) via the **LocalDex notification** — the notification's *Stop* action always ends the session, even if the viewer is gone.
+- Samsung на **One UI 8 или новее** (рабочий стол на виртуальных дисплеях)
+- Android 11+ (беспроводная отладка)
+- Wi-Fi сеть (беспроводной отладке нужно активное Wi-Fi подключение; данные никуда не уходят — подключение идёт с телефона на самого себя)
 
-## Viewing DeX from a computer
+## Установка
 
-The virtual display is a normal Android display, so a computer with adb access to the phone can open and interact with the *same* DeX desktop with plain scrcpy:
+1. Скачайте APK со страницы [релизов](https://github.com/xlarzov/localdex/releases/latest) или соберите сами (см. [Сборка](#сборка)).
+2. Включите **Параметры разработчика** (Настройки → Сведения о телефоне → Сведения о ПО → 7 раз тапните «Номер сборки»).
+3. Откройте LocalDex и следуйте чек-листу:
+   - Разрешите уведомления (используются для ввода кода сопряжения).
+   - Нажмите **Начать сопряжение** — LocalDex откроет параметры разработчика; зайдите в **Беспроводная отладка → Сопряжение устройства с кодом** и введите 6-значный код в поле ответа уведомления LocalDex.
+4. Вернитесь в LocalDex: настройте параметры и нажмите **Запустить DeX**.
+
+Сопряжение выполняется один раз. После первого подключения LocalDex выдаёт себе `WRITE_SECURE_SETTINGS` (через собственный ADB-shell), чтобы автоматически включать беспроводную отладку после перезагрузки или смены сети.
+
+## Использование
+
+- **Ввод — виртуальная мышь**: один палец = клик и перетаскивание (перетаскивайте окна за верхнюю панель), два пальца = колесо прокрутки. **Назад** (жест или кнопка) передаётся в DeX.
+- Выйдите из просмотрщика кнопкой «Домой» — сессия продолжит работать. Вернуться или остановить сессию можно через **уведомление LocalDex** — действие *Остановить* в уведомлении всегда завершает сессию.
+- Если дисплей не поднимается за 5 секунд, сессия автоматически перезапускается — долгих «подвисших» подключений больше нет.
+
+## Просмотр DeX с компьютера
+
+Виртуальный дисплей — обычный дисплей Android, поэтому компьютер с adb-доступом к телефону может открыть и управлять тем же DeX-рабочим столом обычным scrcpy:
 
 ```sh
 scrcpy --display-id=<N>
 ```
 
-The display id `N` is shown in the LocalDex main screen and in the notification while a session is running (e.g. *"LocalDex is running (display 7)"*).
+Номер дисплея `N` показан на главном экране LocalDex и в уведомлении во время сессии (например, *«LocalDex работает (дисплей 7)»*).
 
-Alternatively, a computer can create its own DeX virtual display without LocalDex at all: `scrcpy --new-display=1920x1080/240`. 
+## Что изменилось относительно оригинала (sam1am/localdex)
 
-## Windowed apps / window controls
+### Локализация и интерфейс
+- Полная русская локализация + переключатель языка RU/EN (выбор сохраняется)
+- Новый UI в стилистике Kabosu: серая палитра, полупрозрачные карточки-«панели», живой анимированный фон (плавающие expressive-фигуры), пульс-индикатор статуса
+- Тёмная тема (values-night)
+- Новая иконка приложения (телефон → окно DeX-рабочего стола), обновлён adaptive icon + monochrome для тематических иконок
+- Кнопки-переключатели с автоподбором размера текста — названия не обрезаются
+- Плавная смена локали (cross-fade вместо чёрного мигания)
+- Статус ADB перенесён вниз (полупрозрачный текст + кнопка «Обновить статус», подсвечивается при отсутствии подключения)
+- Кнопка «Запустить DeX» — под названием приложения
+- Ошибки ввода исчезают сразу при редактировании поля
+- Убран ✕-кнопка из просмотрщика (остановка — только через уведомление)
 
-Apps open as floating windows with a **drag handle** at the top: drag the handle to move, drag edges to resize, tap the handle for minimize / maximize / split-screen. Known quirk: the **split-screen** option in the handle menu moves the app into split-screen on the phone's main screen, not on the DeX display.
+### Настройки
+- Все значения — редактируемые выпадающие списки с пресетами и ручным вводом: разрешение, DPI, FPS, битрейт
+- FPS: «Авто» = частота дисплея телефона (dumpsys display), «Без ограничения» = без лимита scrcpy
+- Битрейт: «Авто» = умный потолок 100 Мбит/с, «Без ограничения» = 500 Мбит/с
+- Видеокодек: Авто / H265 / H264 / AV1 (в оригинале — только H264)
+- Ориентация: Авто (следует фактическому положению устройства) / Вертикально / Горизонтально — при явном выборе телефон принудительно поворачивается, при остановке возвращается обратно
+- Мгновенное сохранение полей (при вводе и в onPause) — смена локали не теряет выбор
+- Исправлено смешение раскладок «Авто/auto/авто» — нормализация в любых локалях
 
-## How it works
+### Подключение и надёжность
+- Удалённое устройство: подключение к другому телефону по Wi-Fi (IP + ADB-порт), сопряжение через диалог, режимы DeX/Mirror
+- Фолбэк кодека: H265 → H264 → AV1 — сессия автоматически перезапускается с другим кодеком, если телефон его не поддерживает
+- Анти-зависание: если дисплей не поднялся за 5 секунд — автоматический перезапуск сессии (до 2 раз) вместо минутного ожидания
+- Исправлена авто-ориентация: локально через WindowManager, удалённо через dumpsys input (без пайпов — `exec:` их не поддерживает)
+- Авто-разрешение/DPI читают Override-значения устройства с корректным fallback
 
-The interesting parts — the on-device ADB connection, the bundled scrcpy server and custom client, and the one-line trick that brings resizable windows back on One UI 8.5+ — are covered in the [technical breakdown](docs/TECHNICAL.md). Built on [libadb-android](https://github.com/MuntashirAkon/libadb-android) (ADB layer ported from [anyapk](https://github.com/sam1am/anyapk)) and [scrcpy](https://github.com/Genymobile/scrcpy).
+### Отзывчивость и плавность
+- `requestUnbufferedDispatch` — касания форвардятся сразу с тач-панели (120–240 Гц), без ожидания vsync
+- `KEY_LOW_LATENCY` в MediaCodec — декодер не копит кадры в конвейере
+- Рендер кадров по ближайшему vsync вместо PTS кодировщика (устранён джиттер)
+- Нулевые аллокации на кадр (переиспользуемый буфер) и на событие ввода — меньше пауз GC
+- Приоритет URGENT_DISPLAY у потоков ввода/вывода, батчинг сообщений управления
 
-## Building
+### Код-клининг
+- Удалены неиспользуемые: строки, цвет, разрешение ACCESS_NETWORK_STATE, зависимость constraintlayout, дублированные слушатели, мёртвый код
+
+## Окна приложений
+
+Приложения открываются плавающими окнами с **ручкой перетаскивания** сверху: перетащите ручку — переместится окно, потяните края — изменение размера, тап по ручке — свернуть / развернуть / разделить экран. Известная особенность: пункт **разделить экран** в меню ручки перемещает приложение на основной экран телефона, а не на DeX-дисплей.
+
+## Как это работает
+
+Интересные детали — ADB-подключение на самом устройстве, встроенный scrcpy-сервер и собственный клиент, а также трюк в одну строку, возвращающий изменяемые окна на One UI 8.5+, — описаны в [техническом разборе](docs/TECHNICAL.md) (англ.). Построено на [libadb-android](https://github.com/MuntashirAkon/libadb-android) (ADB-слой портирован из [anyapk](https://github.com/sam1am/anyapk)) и [scrcpy](https://github.com/Genymobile/scrcpy).
+
+## Сборка
 
 ```sh
-JAVA_HOME=$(/usr/libexec/java_home -v 17) ./gradlew assembleDebug
+./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-If the install is blocked with `INSTALL_FAILED_VERIFICATION_FAILURE`:
+Если установка блокируется с `INSTALL_FAILED_VERIFICATION_FAILURE`:
 
 ```sh
 adb shell settings put global verifier_verify_adb_installs 0
@@ -68,8 +126,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell settings put global verifier_verify_adb_installs 1
 ```
 
-## Notes & limitations
+## Примечания и ограничения
 
-- Wireless debugging turns itself off on reboot; LocalDex re-enables it automatically once it holds `WRITE_SECURE_SETTINGS` (see Setup), otherwise flip it on manually in Developer options.
-- Audio stays on the phone (not routed through the session).
-- One session at a time.
+- Беспроводная отладка сама выключается после перезагрузки; LocalDex включает её автоматически, если у него есть `WRITE_SECURE_SETTINGS` (см. Установка), иначе включите вручную в параметрах разработчика.
+- Звук остаётся на телефоне (не передаётся в сессию).
+- Одна сессия одновременно.
