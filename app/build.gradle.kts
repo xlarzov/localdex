@@ -20,6 +20,26 @@ versionName = "1.0.0"
         resourceConfigurations += listOf("en", "ru")
     }
 
+    // One APK per real-world ABI (the Conscrypt native library is the only
+    // arch-specific part) plus a universal build.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a")
+            isUniversalApk = true
+        }
+    }
+
+    applicationVariants.all {
+        outputs.all {
+            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            val abi = output.getFilter("ABI")
+            val suffix = if (abi != null) "-$abi" else ""
+            output.outputFileName = "localdex-v1.0.0$suffix.apk"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -48,7 +68,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
     implementation("com.google.android.material:material:1.12.0")
-    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
 
     // LibADB Android — app-to-own-device ADB over wireless debugging

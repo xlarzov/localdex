@@ -39,7 +39,10 @@ LocalDex creates a hidden second display on your phone, lets Samsung run the DeX
 
 ## Setup
 
-1. Grab the APK from the [releases page](https://github.com/xlarzov/localdex/releases/latest) or build it yourself (see [Building](#building)).
+1. Grab the APK from the [releases page](https://github.com/xlarzov/localdex/releases/latest) or build it yourself (see [Building](#building)):
+   - `localdex-v1.0.0-arm64-v8a.apk` — **most modern Samsung devices** (64-bit ARM)
+   - `localdex-v1.0.0-armeabi-v7a.apk` — older 32-bit devices
+   - `localdex-v1.0.0.apk` — universal (all architectures)
 2. Enable **Developer options** (Settings → About phone → Software information → tap *Build number* 7 times).
 3. Open LocalDex and follow the checklist:
    - Allow notifications (used to enter the pairing code).
