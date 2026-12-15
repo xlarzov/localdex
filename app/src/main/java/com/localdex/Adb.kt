@@ -23,9 +23,6 @@ object Adb {
     /** A real pairing handshake completes in well under a second on the loopback. */
     private const val PAIRING_TIMEOUT_MS = 20_000L
 
-    private const val RETRY_HINT =
-        "Tap \"Pair device with pairing code\" again for a fresh code, then reply with the new one."
-
     /** Printed by the remote shell once a pushed file is fully written. */
     private const val PUSH_MARKER = "LOCALDEX_PUSH_DONE"
 
@@ -46,16 +43,36 @@ object Adb {
     private var lastConnectionStatus: ConnectionStatus = ConnectionStatus.NEEDS_PAIRING
     private const val CONNECTION_CHECK_CACHE_MS = 2000
 
-    fun getConnectionStatus(context: Context, forceCheck: Boolean = false): ConnectionStatus {
+    suspend fun getConnectionStatus(
+        context: Context,
+        forceCheck: Boolean = false
+    ): ConnectionStatus {
         val now = System.currentTimeMillis()
         if (!forceCheck && (now - lastConnectionCheck) < CONNECTION_CHECK_CACHE_MS) {
             return lastConnectionStatus
         }
 
+        val remote = Prefs.isRemoteEnabled(context)
+        val remoteHost = Prefs.getRemoteHost(context)
+        val remotePort = Prefs.getRemoteAdbPort(context)
+
         var stream: AdbStream? = null
         val status = try {
             val manager = AdbConnectionManager.getInstance(context)
-            if (!manager.autoConnect(context, 3000)) {
+            val connected = if (remote) {
+                try {
+                    manager.disconnect()
+                } catch (e: Exception) {
+                    // Not connected; fine.
+                }
+                remoteHost.isNotEmpty() && remotePort in 1..65535 &&
+                    withTimeoutOrNull(4000) {
+                        runInterruptible { manager.connect(remoteHost, remotePort) }
+                    } == true
+            } else {
+                manager.autoConnect(context, 3000)
+            }
+            if (!connected) {
                 ConnectionStatus.NEEDS_PAIRING
             } else {
                 try {
@@ -93,21 +110,27 @@ object Adb {
      * the handshake underneath is a blocking socket read with no timeout of its own,
      * so everything here exists to guarantee this returns.
      */
-    suspend fun pair(context: Context, pairingCode: String, pairingPort: Int): Result<Boolean> {
+    suspend fun pair(
+        context: Context,
+        host: String,
+        pairingCode: String,
+        pairingPort: Int
+    ): Result<Boolean> {
         val code = pairingCode.trim()
+        val retryHint = context.getString(R.string.err_retry_hint)
         if (!PAIRING_CODE_PATTERN.matches(code)) {
             return Result.failure(
-                Exception("That is not a pairing code. Enter the 6 digits shown in the \"Pair device with pairing code\" dialog.")
+                Exception(context.getString(R.string.err_not_pairing_code))
             )
         }
         if (pairingPort !in 1..65535) {
             return Result.failure(
-                Exception("No pairing port found yet. Tap \"Pair device with pairing code\" in Wireless debugging, then try again.")
+                Exception(context.getString(R.string.err_no_pairing_port))
             )
         }
 
         val attempt = pairingScope.async {
-            AdbConnectionManager.getInstance(context).pair("127.0.0.1", pairingPort, code)
+            AdbConnectionManager.getInstance(context).pair(host, pairingPort, code)
         }
 
         val paired = try {
@@ -118,15 +141,15 @@ object Adb {
         } catch (e: Exception) {
             e.printStackTrace()
             attempt.cancel()
-            return Result.failure(Exception("Pairing failed. $RETRY_HINT", e))
+            return Result.failure(Exception(context.getString(R.string.err_pair_failed, retryHint), e))
         }
 
         return when (paired) {
             true -> Result.success(true)
-            false -> Result.failure(Exception("The device rejected that code. $RETRY_HINT"))
+            false -> Result.failure(Exception(context.getString(R.string.err_code_rejected, retryHint)))
             null -> {
                 attempt.cancel()
-                Result.failure(Exception("Pairing timed out. $RETRY_HINT"))
+                Result.failure(Exception(context.getString(R.string.err_pair_timeout, retryHint)))
             }
         }
     }
@@ -155,7 +178,7 @@ object Adb {
             try {
                 val manager = AdbConnectionManager.getInstance(context)
                 if (!manager.autoConnect(context, 10000)) {
-                    return@withContext Result.failure(Exception("Could not connect to ADB."))
+                    return@withContext Result.failure(Exception(context.getString(R.string.err_adb_connect)))
                 }
                 Result.success(runShell(manager, command))
             } catch (e: Exception) {

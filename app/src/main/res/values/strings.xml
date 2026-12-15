@@ -1,4 +1,126 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">LocalDex</string>
+    <string name="app_tagline">Samsung DeX right on your phone — no dock, no cable</string>
+    <string name="lang_switch">Switch language</string>
+
+    <!-- MainActivity -->
+    <string name="status_checking">Checking status…</string>
+    <string name="turning_wireless_on">Turning wireless debugging on…</string>
+    <string name="running_on_display">🖥️ DeX is running on display %1$d.\n\nFrom a computer on the same adb connection you can open the same desktop with:\n\nscrcpy --display-id=%1$d</string>
+    <string name="session_starting">🖥️ DeX session is starting…</string>
+    <string name="adb_connected">✅ ADB connected.\n\nConfigure the display below or tap Start DeX.</string>
+    <string name="setup_progress">Setup Progress:\n\n</string>
+    <string name="step1_title">Step 1: Enable Developer Options</string>
+    <string name="step1_hint1">• Settings → About phone → Software information</string>
+    <string name="step1_hint2">• Tap \"Build number\" 7 times</string>
+    <string name="step2_title">Step 2: Enable Notifications</string>
+    <string name="step2_hint">• Required to enter pairing codes</string>
+    <string name="step3_title">Step 3: Pair with Wireless ADB</string>
+    <string name="step3_hint1">• Tap \"Start Pairing\" below</string>
+    <string name="step3_hint2">• In Wireless debugging, tap \"Pair device with pairing code\"</string>
+    <string name="step3_hint3">• Enter the code in the LocalDex notification</string>
+    <string name="step_complete">Complete!</string>
+    <string name="step_previous_first">Complete previous steps first</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="open_settings_manually">Please open Settings manually</string>
+    <string name="enable_notifications">Enable Notifications</string>
+    <string name="start_pairing">Start Pairing</string>
+    <string name="open_dev_options_manually">Open Settings → Developer options → Wireless debugging manually</string>
+    <string name="bad_resolution">Resolution must look like 1920x1440</string>
+    <string name="bad_dpi">DPI must be a number between 90 and 640</string>
+    <string name="bad_bitrate">Bitrate must be a number between 1 and 1000 Mbps, or Auto</string>
+    <string name="bad_fps">FPS must be a number between 1 and 240, or Auto</string>
+    <string name="label_resolution">Resolution</string>
+    <string name="label_dpi">DPI</string>
+    <string name="label_orientation">Orientation</string>
+    <string name="rotation_auto">Auto</string>
+    <string name="rotation_portrait">Portrait</string>
+    <string name="rotation_landscape">Landscape</string>
+    <string name="label_bitrate">Bitrate limit</string>
+    <string name="bitrate_auto">Auto</string>
+    <string name="unit_mbps">Mbps</string>
+    <string name="unit_mbps_value">%1$d Mbps</string>
+    <string name="unit_fps_value">%1$d FPS</string>
+    <string name="label_fps">Frame rate limit</string>
+    <string name="fps_auto">Auto</string>
+    <string name="label_codec">Video codec</string>
+    <string name="codec_auto">Auto</string>
+    <string name="auto_value">Auto</string>
+    <string name="no_limit_value">No limit</string>
+    <string name="status_stopping">Stopping…</string>
+    <string name="viewer_screen_content">Screen stream</string>
+
+    <!-- Remote device -->
+    <string name="remote_section">Remote device over Wi-Fi</string>
+    <string name="remote_section_desc">Use another phone/TV box on the network as the DeX screen</string>
+    <string name="remote_host_hint">Device IP address</string>
+    <string name="remote_port_hint">ADB port</string>
+    <string name="remote_mode">Mode</string>
+    <string name="mode_dex">DeX</string>
+    <string name="mode_mirror">Mirror screen</string>
+    <string name="remote_pair">Pair…</string>
+    <string name="remote_pair_title">Pair with device</string>
+    <string name="remote_pair_address_hint">IP:pairing-port</string>
+    <string name="remote_pair_code_hint">6-digit code</string>
+    <string name="remote_pair_button">Pair</string>
+    <string name="remote_bad_address">Enter an address like 192.168.1.5:37845</string>
+    <string name="remote_pairing">Pairing with %1$s…</string>
+    <string name="remote_setup_hint">ADB not connected.\n\nOn the other device enable Wireless debugging, tap \"Pair device with pairing code\", then enter its IP:pairing-port and code here.</string>
+    <string name="err_remote_connect">Could not connect to %1$s. Is wireless debugging on there and paired?</string>
+    <string name="start_dex">Start DeX</string>
+    <string name="open_viewer">Open Viewer</string>
+    <string name="stop_dex">Stop DeX</string>
+    <string name="refresh_status">Refresh Status</string>
+
+    <!-- Viewer -->
+    <string name="viewer_starting">Starting…</string>
+    <string name="session_ended">Session ended</string>
+    <string name="ok">OK</string>
+
+    <!-- DexService -->
+    <string name="notif_running_display">LocalDex is running (display %1$d)</string>
+    <string name="notif_running">LocalDex is running</string>
+    <string name="notif_tap_open">Tap to open the viewer</string>
+    <string name="notif_stop">Stop</string>
+    <string name="channel_dex_session">DeX session</string>
+    <string name="channel_dex_session_desc">Shown while a DeX session is running</string>
+
+    <!-- Pairing -->
+    <string name="channel_pairing">Device pairing</string>
+    <string name="channel_pairing_desc">Enter the wireless debugging pairing code</string>
+    <string name="pair_wait_dialog">Waiting for the pairing dialog</string>
+    <string name="pair_wait_dialog_hint">Open Wireless debugging and tap \"Pair device with pairing code\".</string>
+    <string name="pair_enter_code">Enter pairing code</string>
+    <string name="pair_enter_code_hint">Tap Reply and enter the 6-digit code.</string>
+    <string name="pair_in_progress">Pairing…</string>
+    <string name="pair_in_progress_hint">Talking to the device.</string>
+    <string name="pair_failed">Pairing failed</string>
+    <string name="pair_failed_hint">Something went wrong.</string>
+    <string name="pair_success_title">Pairing successful</string>
+    <string name="pair_success_text">Tap to return to LocalDex</string>
+    <string name="pair_success_toast">Pairing successful!</string>
+    <string name="pair_code_label">6-digit code</string>
+    <string name="pair_retry">Retry</string>
+    <string name="pair_reply">Reply</string>
+    <string name="pair_cancel">Cancel</string>
+    <string name="pair_enter_code_toast">Enter the 6-digit pairing code</string>
+
+    <!-- Adb errors -->
+    <string name="err_not_pairing_code">That is not a pairing code. Enter the 6 digits shown in the \"Pair device with pairing code\" dialog.</string>
+    <string name="err_no_pairing_port">No pairing port found yet. Tap \"Pair device with pairing code\" in Wireless debugging, then try again.</string>
+    <string name="err_pair_failed">Pairing failed. %1$s</string>
+    <string name="err_code_rejected">The device rejected that code. %1$s</string>
+    <string name="err_pair_timeout">Pairing timed out. %1$s</string>
+    <string name="err_retry_hint">Tap \"Pair device with pairing code\" again for a fresh code, then reply with the new one.</string>
+    <string name="err_adb_connect">Could not connect to ADB.</string>
+
+    <!-- ScrcpySession -->
+    <string name="starting_connecting">Connecting…</string>
+    <string name="starting_preparing_display">Preparing display…</string>
+    <string name="starting_waiting_display">Waiting for display…</string>
+    <string name="starting_codec_fallback">Codec not supported, trying %1$s…</string>
+    <string name="err_adb_not_connected">Could not connect to ADB. Is wireless debugging on and paired?</string>
+    <string name="err_display_not_started">The display did not start. Server said:\n%1$s</string>
+    <string name="err_video_ended">Video stream ended: %1$s</string>
 </resources>

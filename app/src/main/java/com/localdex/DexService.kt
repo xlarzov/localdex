@@ -92,24 +92,28 @@ class DexService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_view)
             .setContentTitle(
-                if (displayId >= 0) "LocalDex is running (display $displayId)"
-                else "LocalDex is running"
+                if (displayId >= 0) getString(R.string.notif_running_display, displayId)
+                else getString(R.string.notif_running)
             )
-            .setContentText("Tap to open the viewer")
+            .setContentText(getString(R.string.notif_tap_open))
             .setContentIntent(openIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopIntent)
+            .addAction(
+                android.R.drawable.ic_menu_close_clear_cancel,
+                getString(R.string.notif_stop),
+                stopIntent
+            )
             .build()
     }
 
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "DeX session",
+            getString(R.string.channel_dex_session),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Shown while a DeX session is running"
+            description = getString(R.string.channel_dex_session_desc)
             setShowBadge(false)
         }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
@@ -125,9 +129,16 @@ class DexService : Service() {
 
         fun start(context: Context) {
             if (ScrcpySession.current == null) {
+                val remote = Prefs.isRemoteEnabled(context)
                 val session = ScrcpySession(
                     context.applicationContext,
                     Prefs.getDisplaySpec(context),
+                    Prefs.getVideoBitrate(context),
+                    Prefs.getMaxFps(context),
+                    Prefs.getVideoCodec(context),
+                    if (remote) Prefs.getRemoteHost(context) else "127.0.0.1",
+                    if (remote) Prefs.getRemoteAdbPort(context) else 0,
+                    Prefs.getSessionMode(context),
                 )
                 ScrcpySession.current = session
                 session.start()

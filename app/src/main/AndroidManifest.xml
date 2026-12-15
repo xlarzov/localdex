@@ -67,6 +67,16 @@
                 <action android:name="com.localdex.PAIRING_CANCEL" />
             </intent-filter>
         </receiver>
+
+        <!-- Persists the in-app RU/EN language toggle (per-app locales). -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
     </application>
 
 </manifest>

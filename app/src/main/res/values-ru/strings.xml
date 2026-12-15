@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LocalDex</string>
+    <string name="app_tagline">Samsung DeX прямо на телефоне — без док-станции и проводов</string>
+    <string name="lang_switch">Переключить язык</string>
+
+    <!-- MainActivity -->
+    <string name="status_checking">Проверка статуса…</string>
+    <string name="turning_wireless_on">Включаю беспроводную отладку…</string>
+    <string name="running_on_display">🖥️ DeX запущен на дисплее %1$d.\n\nС компьютера с доступом по adb можно открыть тот же рабочий стол:\n\nscrcpy --display-id=%1$d</string>
+    <string name="session_starting">🖥️ Сессия DeX запускается…</string>
+    <string name="adb_connected">✅ ADB подключён.\n\nНастройте дисплей ниже или нажмите «Запустить DeX».</string>
+    <string name="setup_progress">Настройка:\n\n</string>
+    <string name="step1_title">Шаг 1: Включите параметры разработчика</string>
+    <string name="step1_hint1">• Настройки → О телефоне → Сведения о ПО</string>
+    <string name="step1_hint2">• Нажмите \"Номер сборки\" 7 раз</string>
+    <string name="step2_title">Шаг 2: Включите уведомления</string>
+    <string name="step2_hint">• Нужны для ввода кода сопряжения</string>
+    <string name="step3_title">Шаг 3: Сопряжение по беспроводному ADB</string>
+    <string name="step3_hint1">• Нажмите \"Начать сопряжение\" ниже</string>
+    <string name="step3_hint2">• В беспроводной отладке нажмите \"Подключить устройство с кодом сопряжения\"</string>
+    <string name="step3_hint3">• Введите код в уведомлении LocalDex</string>
+    <string name="step_complete">Готово!</string>
+    <string name="step_previous_first">Сначала выполните предыдущие шаги</string>
+    <string name="open_settings">Открыть настройки</string>
+    <string name="open_settings_manually">Откройте настройки вручную</string>
+    <string name="enable_notifications">Включить уведомления</string>
+    <string name="start_pairing">Начать сопряжение</string>
+    <string name="open_dev_options_manually">Откройте вручную: Настройки → Параметры разработчика → Беспроводная отладка</string>
+    <string name="bad_resolution">Разрешение должно быть вида 1920x1440</string>
+    <string name="bad_dpi">DPI должен быть числом от 90 до 640</string>
+    <string name="bad_fps">FPS должен быть числом от 1 до 240 или «Авто»</string>
+    <string name="bad_bitrate">Битрейт должен быть числом от 1 до 1000 Мбит/с или «Авто»</string>
+    <string name="label_resolution">Разрешение</string>
+    <string name="label_dpi">DPI</string>
+    <string name="label_orientation">Ориентация</string>
+    <string name="rotation_auto">Авто</string>
+    <string name="rotation_portrait">Портрет</string>
+    <string name="rotation_landscape">Ландшафт</string>
+    <string name="label_bitrate">Ограничение битрейта</string>
+    <string name="bitrate_auto">Авто</string>
+    <string name="unit_mbps">Мбит/с</string>
+    <string name="unit_mbps_value">%1$d Мбит/с</string>
+    <string name="unit_fps_value">%1$d FPS</string>
+    <string name="label_fps">Ограничение FPS</string>
+    <string name="fps_auto">Авто</string>
+    <string name="label_codec">Видеокодек</string>
+    <string name="codec_auto">Авто</string>
+    <string name="auto_value">Авто</string>
+    <string name="no_limit_value">Без ограничения</string>
+    <string name="status_stopping">Останавливаю…</string>
+    <string name="viewer_screen_content">Трансляция экрана</string>
+
+    <!-- Remote device -->
+    <string name="remote_section">Другое устройство по Wi-Fi</string>
+    <string name="remote_section_desc">Используйте другой телефон/приставку в сети как экран DeX</string>
+    <string name="remote_host_hint">IP-адрес устройства</string>
+    <string name="remote_port_hint">ADB порт</string>
+    <string name="remote_mode">Режим</string>
+    <string name="mode_dex">DeX</string>
+    <string name="mode_mirror">Обычный экран</string>
+    <string name="remote_pair">Сопряжение…</string>
+    <string name="remote_pair_title">Сопряжение с устройством</string>
+    <string name="remote_pair_address_hint">IP:порт сопряжения</string>
+    <string name="remote_pair_code_hint">6-значный код</string>
+    <string name="remote_pair_button">Подключить</string>
+    <string name="remote_bad_address">Введите адрес в виде 192.168.1.5:37845</string>
+    <string name="remote_pairing">Сопряжение с %1$s…</string>
+    <string name="remote_setup_hint">ADB не подключён.\n\nНа другом устройстве включите беспроводную отладку, нажмите \"Подключить устройство с кодом сопряжения\" и введите здесь его IP:порт и код.</string>
+    <string name="err_remote_connect">Не удалось подключиться к %1$s. Включена ли там беспроводная отладка и выполнено ли сопряжение?</string>
+    <string name="start_dex">Запустить DeX</string>
+    <string name="open_viewer">Открыть просмотр</string>
+    <string name="stop_dex">Остановить DeX</string>
+    <string name="refresh_status">Обновить статус</string>
+
+    <!-- Viewer -->
+    <string name="viewer_starting">Запуск…</string>
+    <string name="session_ended">Сессия завершена</string>
+    <string name="ok">ОК</string>
+
+    <!-- DexService -->
+    <string name="notif_running_display">LocalDex работает (дисплей %1$d)</string>
+    <string name="notif_running">LocalDex работает</string>
+    <string name="notif_tap_open">Нажмите, чтобы открыть просмотр</string>
+    <string name="notif_stop">Остановить</string>
+    <string name="channel_dex_session">Сессия DeX</string>
+    <string name="channel_dex_session_desc">Показывается во время сессии DeX</string>
+
+    <!-- Pairing -->
+    <string name="channel_pairing">Сопряжение устройства</string>
+    <string name="channel_pairing_desc">Ввод кода сопряжения беспроводной отладки</string>
+    <string name="pair_wait_dialog">Ожидание диалога сопряжения</string>
+    <string name="pair_wait_dialog_hint">Откройте беспроводную отладку и нажмите \"Подключить устройство с кодом сопряжения\".</string>
+    <string name="pair_enter_code">Введите код сопряжения</string>
+    <string name="pair_enter_code_hint">Нажмите \"Ответить\" и введите 6-значный код.</string>
+    <string name="pair_in_progress">Сопряжение…</string>
+    <string name="pair_in_progress_hint">Связываюсь с устройством.</string>
+    <string name="pair_failed">Ошибка сопряжения</string>
+    <string name="pair_failed_hint">Что-то пошло не так.</string>
+    <string name="pair_success_title">Сопряжение выполнено</string>
+    <string name="pair_success_text">Нажмите, чтобы вернуться в LocalDex</string>
+    <string name="pair_success_toast">Сопряжение выполнено!</string>
+    <string name="pair_code_label">6-значный код</string>
+    <string name="pair_retry">Повторить</string>
+    <string name="pair_reply">Ответить</string>
+    <string name="pair_cancel">Отмена</string>
+    <string name="pair_enter_code_toast">Введите 6-значный код сопряжения</string>
+
+    <!-- Adb errors -->
+    <string name="err_not_pairing_code">Это не код сопряжения. Введите 6 цифр из диалога \"Подключить устройство с кодом сопряжения\".</string>
+    <string name="err_no_pairing_port">Порт сопряжения ещё не найден. Нажмите \"Подключить устройство с кодом сопряжения\" в беспроводной отладке и попробуйте снова.</string>
+    <string name="err_pair_failed">Не удалось выполнить сопряжение. %1$s</string>
+    <string name="err_code_rejected">Устройство отклонило этот код. %1$s</string>
+    <string name="err_pair_timeout">Истекло время ожидания сопряжения. %1$s</string>
+    <string name="err_retry_hint">Нажмите \"Подключить устройство с кодом сопряжения\" ещё раз, чтобы получить новый код, и введите его в ответ.</string>
+    <string name="err_adb_connect">Не удалось подключиться к ADB.</string>
+
+    <!-- ScrcpySession -->
+    <string name="starting_connecting">Подключение…</string>
+    <string name="starting_preparing_display">Подготовка дисплея…</string>
+    <string name="starting_waiting_display">Ожидание дисплея…</string>
+    <string name="starting_codec_fallback">Кодек не поддерживается, пробую %1$s…</string>
+    <string name="err_adb_not_connected">Не удалось подключиться к ADB. Включена ли беспроводная отладка и выполнено ли сопряжение?</string>
+    <string name="err_display_not_started">Дисплей не запустился. Ответ сервера:\n%1$s</string>
+    <string name="err_video_ended">Видеопоток прерван: %1$s</string>
+</resources>

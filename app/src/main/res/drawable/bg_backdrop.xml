@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live backdrop: base surface + two soft radial washes (top-right primary,
+     bottom-left tertiary), like the Kabosu shell. Floating shapes are separate
+     views animated in MainActivity. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="?android:attr/colorBackground" />
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="1.0"
+                android:centerY="0.0"
+                android:gradientRadius="120%"
+                android:startColor="@color/backdrop_shape"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.0"
+                android:centerY="1.0"
+                android:gradientRadius="90%"
+                android:startColor="@color/backdrop_shape_alt"
+                android:endColor="#00000000" />
+        </shape>
+    </item>
+</layer-list>

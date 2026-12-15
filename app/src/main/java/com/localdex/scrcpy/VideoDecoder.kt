@@ -21,16 +21,31 @@ import java.util.concurrent.CountDownLatch
  */
 class VideoDecoder(
     private val input: InputStream,
+    private val codecName: String = "h264",
     private val onVideoSize: (Int, Int) -> Unit,
-    private val onError: (String) -> Unit,
+    private val onFatal: (String) -> Unit,
+    private val onCodecUnsupported: (String) -> Unit,
 ) {
     companion object {
         private const val TAG = "VideoDecoder"
 
         private const val CODEC_ID_H264 = 0x68323634
+        private const val CODEC_ID_H265 = 0x68323635
+        private const val CODEC_ID_AV1 = 0x61763031 // "av01"
         private const val FLAG_CONFIG = 1L shl 62
 
         private const val PTS_MASK = (1L shl 61) - 1
+    }
+
+    private val expectedCodecId = when (codecName) {
+        "h265" -> CODEC_ID_H265
+        "av1" -> CODEC_ID_AV1
+        else -> CODEC_ID_H264
+    }
+    private val mimeType = when (codecName) {
+        "h265" -> MediaFormat.MIMETYPE_VIDEO_HEVC
+        "av1" -> "video/av01" // MIMETYPE_VIDEO_AV1 needs API 31; decode failure falls back anyway
+        else -> MediaFormat.MIMETYPE_VIDEO_AVC
     }
 
     @Volatile
@@ -50,7 +65,20 @@ class VideoDecoder(
     private var videoHeight = 0
     private var needsReconfigure = false
 
-    private val readerThread = Thread({ runReader() }, "localdex-video")
+    /**
+     * Reusable frame payload buffer: allocating a fresh ByteArray per frame
+     * (hundreds per second at high fps) causes GC pauses that show up as
+     * micro-stutter. Grown on demand, never shrunk.
+     */
+    private var frameBuffer = ByteArray(1 shl 20)
+
+    private val readerThread = Thread({
+        try {
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY)
+        } catch (_: Exception) {
+        }
+        runReader()
+    }, "localdex-video")
 
     fun start() {
         readerThread.start()
@@ -92,8 +120,8 @@ class VideoDecoder(
             val dis = DataInputStream(input)
 
             val codecId = dis.readInt()
-            if (codecId != CODEC_ID_H264) {
-                throw IOException("Unexpected codec id 0x${Integer.toHexString(codecId)}")
+            if (codecId != expectedCodecId) {
+                throw CodecMismatchException("Unexpected codec id 0x${Integer.toHexString(codecId)}")
             }
 
             val header = ByteArray(12)
@@ -119,8 +147,10 @@ class VideoDecoder(
                 if (size <= 0 || size > 16 * 1024 * 1024) {
                     throw IOException("Implausible packet size $size — stream out of sync")
                 }
-                val payload = ByteArray(size)
-                dis.readFully(payload)
+                if (size > frameBuffer.size) {
+                    frameBuffer = ByteArray(size)
+                }
+                dis.readFully(frameBuffer, 0, size)
 
                 val isConfig = (ptsAndFlags and FLAG_CONFIG) != 0L
                 if (isConfig) {
@@ -131,42 +161,76 @@ class VideoDecoder(
                         recreateCodec()
                         needsReconfigure = false
                     }
-                    submit(payload, 0, MediaCodec.BUFFER_FLAG_CODEC_CONFIG)
+                    submit(frameBuffer, 0, size, 0, MediaCodec.BUFFER_FLAG_CODEC_CONFIG)
                 } else if (codec != null) {
-                    submit(payload, ptsAndFlags and PTS_MASK, 0)
+                    submit(frameBuffer, 0, size, ptsAndFlags and PTS_MASK, 0)
                 }
+            }
+        } catch (e: CodecMismatchException) {
+            if (running) {
+                Log.w(TAG, "Codec mismatch: ${e.message}")
+                onCodecUnsupported(e.message ?: "Codec mismatch")
             }
         } catch (e: Exception) {
             if (running) {
                 Log.e(TAG, "Video stream ended", e)
-                onError("Video stream ended: ${e.message}")
+                onFatal(e.message ?: "stream error")
             }
         } finally {
             releaseCodec()
         }
     }
 
+    /** Marks a failure that a different codec could fix. */
+    private class CodecMismatchException(message: String) : IOException(message)
+
     private fun recreateCodec() {
         releaseCodec()
 
-        val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, videoWidth, videoHeight)
-        val newCodec = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
-        newCodec.configure(format, surface, null, 0)
-        newCodec.start()
+        val format = MediaFormat.createVideoFormat(mimeType, videoWidth, videoHeight)
+        // Minimize decoder-side latency: do not let the codec buffer frames deep
+        // in its pipeline (API 30+; ignored gracefully where unsupported).
+        try {
+            format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
+        } catch (_: Exception) {
+        }
+        val newCodec = try {
+            MediaCodec.createDecoderByType(mimeType)
+        } catch (e: Exception) {
+            // No hardware/software decoder for this mime type on the phone.
+            running = false
+            onCodecUnsupported("No decoder for $mimeType: ${e.message}")
+            return
+        }
+        try {
+            newCodec.configure(format, surface, null, 0)
+            newCodec.start()
+        } catch (e: Exception) {
+            running = false
+            newCodec.release()
+            onCodecUnsupported("Cannot configure $mimeType: ${e.message}")
+            return
+        }
         codec = newCodec
 
-        outputThread = Thread({ drainOutput(newCodec) }, "localdex-video-out").also { it.start() }
+        outputThread = Thread({
+            try {
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY)
+            } catch (_: Exception) {
+            }
+            drainOutput(newCodec)
+        }, "localdex-video-out").also { it.start() }
     }
 
-    private fun submit(data: ByteArray, ptsUs: Long, flags: Int) {
+    private fun submit(data: ByteArray, offset: Int, length: Int, ptsUs: Long, flags: Int) {
         val currentCodec = codec ?: return
         while (running) {
             val index = currentCodec.dequeueInputBuffer(10_000)
             if (index >= 0) {
                 val buffer = currentCodec.getInputBuffer(index) ?: continue
                 buffer.clear()
-                buffer.put(data)
-                currentCodec.queueInputBuffer(index, 0, data.size, ptsUs, flags)
+                buffer.put(data, offset, length)
+                currentCodec.queueInputBuffer(index, 0, length, ptsUs, flags)
                 return
             }
         }
@@ -178,8 +242,14 @@ class VideoDecoder(
             while (running) {
                 val index = codec.dequeueOutputBuffer(info, 50_000)
                 if (index >= 0) {
-                    // Render immediately: the source display is live, latency beats pacing.
-                    codec.releaseOutputBuffer(index, renderEnabled)
+                    if (renderEnabled) {
+                        // Render at the next vsync unconditionally: pacing by the
+                        // encoder PTS only reproduces its capture jitter (the stream
+                        // has no audio, so there is no A/V sync to preserve).
+                        codec.releaseOutputBuffer(index, System.nanoTime())
+                    } else {
+                        codec.releaseOutputBuffer(index, false)
+                    }
                 }
             }
         } catch (e: IllegalStateException) {

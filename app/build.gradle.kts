@@ -14,10 +14,10 @@ android {
         // Same reasoning as anyapk: sideloaded app, staying at 30 keeps the pairing
         // and DeX foreground services off the API 34 typed-FGS rules.
         targetSdk = 30
-        versionCode = 1
-        versionName = "0.1.0"
+versionCode = 2
+versionName = "1.0.0"
 
-        resourceConfigurations += listOf("en")
+        resourceConfigurations += listOf("en", "ru")
     }
 
     buildTypes {
@@ -47,7 +47,7 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
-    implementation("com.google.android.material:material:1.11.0")
+    implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
 

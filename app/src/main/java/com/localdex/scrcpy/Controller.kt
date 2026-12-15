@@ -40,18 +40,39 @@ class Controller(
 
         /** Finger travel (in video px) equal to one scroll-wheel notch. */
         private const val SCROLL_PX_PER_TICK = 64f
+
+        private const val MAX_PENDING_MESSAGES = 128
+        private const val MAX_BATCH = 16
     }
 
-    private val queue = LinkedBlockingQueue<ByteArray>()
+    // Bounded: if the link is slower than the touch panel, drop the oldest pending
+    // MOVE instead of letting input latency grow without limit.
+    private val queue = LinkedBlockingQueue<ByteArray>(MAX_PENDING_MESSAGES)
 
     @Volatile
     private var running = true
 
     private val senderThread = Thread({
         try {
+            // Compete with rendering for CPU: input latency beats everything here.
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY)
+        } catch (_: Exception) {
+        }
+        try {
             while (running) {
-                val message = queue.take()
-                output.write(message)
+                // Batch: drain whatever is already queued and write it with a single
+                // flush. Touch events arrive at panel rate (120-240 Hz) while the
+                // video runs at ~60 fps — per-event packets would be >50% ADB
+                // protocol overhead.
+                val first = queue.take()
+                output.write(first)
+                var batched = 1
+                var next = queue.poll()
+                while (next != null && batched < MAX_BATCH) {
+                    output.write(next)
+                    batched++
+                    next = queue.poll()
+                }
                 output.flush()
             }
         } catch (e: InterruptedException) {

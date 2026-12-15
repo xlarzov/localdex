@@ -33,7 +33,11 @@ class PairingInputReceiver : BroadcastReceiver() {
             .orEmpty()
 
         if (input.isEmpty()) {
-            Toast.makeText(context, "Enter the 6-digit pairing code", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                context,
+                context.getString(R.string.pair_enter_code_toast),
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 

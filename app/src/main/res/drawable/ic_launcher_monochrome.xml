@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome (themed icon): silhouette of the phone and the desktop window. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.35"
+        android:scaleY="1.35"
+        android:translateX="20.25"
+        android:translateY="23.6">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M11,11 h7 a3,3 0 0 1 3,3 v20 a3,3 0 0 1 -3,3 h-7 a3,3 0 0 1 -3,-3 v-20 a3,3 0 0 1 3,-3 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M20,14 h19 a3,3 0 0 1 3,3 v14 a3,3 0 0 1 -3,3 h-19 a3,3 0 0 1 -3,-3 v-14 a3,3 0 0 1 3,-3 Z" />
+    </group>
+</vector>

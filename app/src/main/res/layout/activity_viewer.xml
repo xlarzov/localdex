@@ -10,25 +10,32 @@
         android:id="@+id/surfaceView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_gravity="center" />
+        android:layout_gravity="center"
+        android:contentDescription="@string/viewer_screen_content" />
 
-    <TextView
-        android:id="@+id/viewerStatus"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:textColor="@color/white"
-        android:textSize="16sp"
-        android:text="Starting…" />
+        android:orientation="vertical"
+        android:gravity="center">
 
-    <ImageButton
-        android:id="@+id/closeButton"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_gravity="top|end"
-        android:layout_margin="12dp"
-        android:alpha="0.5"
-        android:background="@drawable/close_button_bg"
-        android:contentDescription="Stop DeX"
-        android:src="@android:drawable/ic_menu_close_clear_cancel" />
+        <TextView
+            android:id="@+id/viewerStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="@string/viewer_starting"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:importantForAccessibility="yes" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/viewerProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:indeterminate="true"
+            android:visibility="gone" />
+    </LinearLayout>
 </FrameLayout>

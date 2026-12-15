@@ -8,7 +8,6 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -24,15 +23,14 @@ import kotlinx.coroutines.launch
  * Fullscreen interactive view of the DeX display.
  *
  * Touch is forwarded to the mirrored display; the system Back gesture/button is
- * forwarded as a DeX Back key. Closing happens through the ✕ button (with
- * confirmation) or the persistent notification's Stop action.
+ * forwarded as a DeX Back key. Leaving is done with Home; the session keeps running
+ * and is stopped through the persistent notification's Stop action.
  */
 class ViewerActivity : AppCompatActivity() {
 
     private lateinit var root: FrameLayout
     private lateinit var surfaceView: SurfaceView
     private lateinit var statusText: TextView
-    private lateinit var closeButton: ImageButton
 
     private var surfaceReady = false
     private var surfaceGivenToDecoder = false
@@ -54,7 +52,6 @@ class ViewerActivity : AppCompatActivity() {
         root = findViewById(R.id.viewerRoot)
         surfaceView = findViewById(R.id.surfaceView)
         statusText = findViewById(R.id.viewerStatus)
-        closeButton = findViewById(R.id.closeButton)
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         hideSystemBars()
@@ -77,13 +74,14 @@ class ViewerActivity : AppCompatActivity() {
 
         surfaceView.setOnTouchListener { view, event ->
             val s = session ?: return@setOnTouchListener false
+            // Unbuffered dispatch: touch events are forwarded the moment the panel
+            // reports them instead of being batched to the display vsync.
+            view.requestUnbufferedDispatch(event)
             s.controller?.forwardMotionEvent(
                 event, view.width, view.height, s.videoWidth, s.videoHeight
             )
             true
         }
-
-        makeCloseButtonDraggable()
 
         // Fold/unfold and rotation change the container size without recreating the
         // activity (configChanges); keep the surface at the video's aspect ratio.
@@ -97,18 +95,23 @@ class ViewerActivity : AppCompatActivity() {
         lifecycleScope.launch {
             activeSession.state.collectLatest { state ->
                 when (state) {
-                    is ScrcpySession.State.Starting -> statusText.text = state.message
+                    is ScrcpySession.State.Starting -> {
+                        statusText.text = state.message
+                        statusText.visibility = View.VISIBLE
+                        findViewById<View>(R.id.viewerProgress).visibility = View.VISIBLE
+                    }
                     is ScrcpySession.State.Running -> {
                         statusText.visibility = View.GONE
+                        findViewById<View>(R.id.viewerProgress).visibility = View.GONE
                         applyAspectRatio(state.videoWidth, state.videoHeight)
                         offerSurface()
                     }
                     is ScrcpySession.State.Stopped -> {
                         if (state.error != null) {
                             AlertDialog.Builder(this@ViewerActivity)
-                                .setTitle("Session ended")
+                                .setTitle(getString(R.string.session_ended))
                                 .setMessage(state.error)
-                                .setPositiveButton("OK") { _, _ -> finish() }
+                                .setPositiveButton(getString(R.string.ok)) { _, _ -> finish() }
                                 .setOnDismissListener { finish() }
                                 .show()
                         } else {
@@ -136,6 +139,15 @@ class ViewerActivity : AppCompatActivity() {
             val containerHeight = root.height
             if (containerWidth == 0 || containerHeight == 0) return@post
 
+            // Skip when nothing changed: Running/layout events repeat the same values.
+            if (videoWidth == appliedVideoWidth && videoHeight == appliedVideoHeight &&
+                containerWidth == appliedContainerWidth && containerHeight == appliedContainerHeight
+            ) return@post
+            appliedVideoWidth = videoWidth
+            appliedVideoHeight = videoHeight
+            appliedContainerWidth = containerWidth
+            appliedContainerHeight = containerHeight
+
             val scale = minOf(
                 containerWidth.toFloat() / videoWidth,
                 containerHeight.toFloat() / videoHeight
@@ -148,90 +160,13 @@ class ViewerActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Tap: stop dialog. Tap-and-hold: drag the button anywhere — it sits where DeX
-     * draws its window controls, so it has to be able to get out of the way.
-     */
-    @SuppressLint("ClickableViewAccessibility")
-    private fun makeCloseButtonDraggable() {
-        val slop = android.view.ViewConfiguration.get(this).scaledTouchSlop
-        var downRawX = 0f
-        var downRawY = 0f
-        var startTx = 0f
-        var startTy = 0f
-        var dragging = false
-        val startDrag = Runnable {
-            dragging = true
-            closeButton.alpha = 0.9f
-            closeButton.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-        }
-
-        closeButton.setOnTouchListener { view, event ->
-            when (event.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> {
-                    downRawX = event.rawX
-                    downRawY = event.rawY
-                    startTx = view.translationX
-                    startTy = view.translationY
-                    dragging = false
-                    view.postDelayed(startDrag, 350)
-                    true
-                }
-                android.view.MotionEvent.ACTION_MOVE -> {
-                    val dx = event.rawX - downRawX
-                    val dy = event.rawY - downRawY
-                    if (dragging) {
-                        view.translationX = startTx + dx
-                        view.translationY = startTy + dy
-                    } else if (dx * dx + dy * dy > slop * slop) {
-                        // Moved before the hold completed: not a tap, not a drag.
-                        view.removeCallbacks(startDrag)
-                    }
-                    true
-                }
-                android.view.MotionEvent.ACTION_UP -> {
-                    view.removeCallbacks(startDrag)
-                    val dx = event.rawX - downRawX
-                    val dy = event.rawY - downRawY
-                    if (dragging) {
-                        dragging = false
-                        view.alpha = 0.5f
-                    } else if (dx * dx + dy * dy <= slop * slop) {
-                        confirmStop()
-                    }
-                    true
-                }
-                android.view.MotionEvent.ACTION_CANCEL -> {
-                    view.removeCallbacks(startDrag)
-                    if (dragging) {
-                        dragging = false
-                        view.alpha = 0.5f
-                    }
-                    true
-                }
-                else -> false
-            }
-        }
-    }
-
-    private fun confirmStop() {
-        val displayId = session?.displayId ?: -1
-        val displayNote = if (displayId >= 0) "\n\nVirtual display id: $displayId" else ""
-        AlertDialog.Builder(this)
-            .setTitle("Stop DeX?")
-            .setMessage(
-                "This ends the session and removes the virtual display. You can also " +
-                    "leave with Home and come back via the notification.$displayNote"
-            )
-            .setPositiveButton("Stop") { _, _ ->
-                DexService.stop(this)
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
+    private var appliedVideoWidth = 0
+    private var appliedVideoHeight = 0
+    private var appliedContainerWidth = 0
+    private var appliedContainerHeight = 0
 
     // Forward Back (hardware key and gesture alike) to DeX instead of leaving the
-    // viewer; leaving is done via the ✕ button, Home, or the notification.
+    // viewer; leaving is done via Home, or the session is stopped from the notification.
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             session?.controller?.sendKeyPress(KeyEvent.KEYCODE_BACK)

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LocalDex mark: a smartphone opening into a desktop window, in the app's
+     plain gray tones. Two shapes only - nothing more. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Phone -->
+    <path
+        android:fillColor="#4E514C"
+        android:pathData="M11,11 h7 a3,3 0 0 1 3,3 v20 a3,3 0 0 1 -3,3 h-7 a3,3 0 0 1 -3,-3 v-20 a3,3 0 0 1 3,-3 Z" />
+    <!-- Desktop window, outlined to separate it from the phone -->
+    <path
+        android:fillColor="#5A5D57"
+        android:strokeColor="#F1F2EE"
+        android:strokeWidth="1.4"
+        android:pathData="M20,14 h19 a3,3 0 0 1 3,3 v14 a3,3 0 0 1 -3,3 h-19 a3,3 0 0 1 -3,-3 v-14 a3,3 0 0 1 3,-3 Z" />
+    <!-- Title bar: divider + window dots -->
+    <path
+        android:strokeColor="#F1F2EE"
+        android:strokeWidth="1"
+        android:pathData="M19.5,19.3 h20.5" />
+    <path
+        android:fillColor="#F1F2EE"
+        android:pathData="M30.1,15.85 a0.9,0.9 0 1 0 0.001,0 Z M33.1,15.85 a0.9,0.9 0 1 0 0.001,0 Z M36.1,15.85 a0.9,0.9 0 1 0 0.001,0 Z" />
+    <!-- One content card -->
+    <path
+        android:fillColor="#F1F2EE"
+        android:pathData="M22.5,22.5 h9 a1.5,1.5 0 0 1 1.5,1.5 v4 a1.5,1.5 0 0 1 -1.5,1.5 h-9 a1.5,1.5 0 0 1 -1.5,-1.5 v-4 a1.5,1.5 0 0 1 1.5,-1.5 Z" />
+</vector>

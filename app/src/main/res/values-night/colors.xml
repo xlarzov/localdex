@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Neutral gray palette, dark. -->
+    <color name="primary">#FFC4C6C0</color>
+    <color name="on_primary">#FF2D312C</color>
+    <color name="primary_container">#FF454843</color>
+    <color name="on_primary_container">#FFE0E2DC</color>
+    <color name="secondary">#FFC6C9C1</color>
+    <color name="secondary_container">#FF474A44</color>
+    <color name="on_secondary_container">#FFE2E4DD</color>
+    <color name="tertiary">#FFB4C5C7</color>
+    <color name="tertiary_container">#FF354A4D</color>
+    <color name="on_tertiary_container">#FFD1E5E7</color>
+    <color name="error">#FFFFB4AB</color>
+    <color name="on_error">#FF690005</color>
+    <color name="error_container">#FF93000A</color>
+
+    <color name="background">#FF131413</color>
+    <color name="on_background">#FFE3E4E1</color>
+    <color name="surface">#FF131413</color>
+    <color name="on_surface">#FFE3E4E1</color>
+    <color name="on_surface_variant">#FFC5C7C2</color>
+    <color name="outline">#FF8F928D</color>
+    <color name="outline_variant">#FF444744</color>
+
+    <color name="pane">#E61A1B1A</color>
+    <color name="pane_high">#CC1A1B1A</color>
+    <color name="backdrop_shape">#2690938E</color>
+    <color name="backdrop_shape_alt">#1FA0A29D</color>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M3 Expressive four-lobed shape (the Kabosu floating forms). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <path
+        android:fillColor="@color/backdrop_shape"
+        android:pathData="M100,15 C120,15 132,30 130,48 C150,30 185,35 185,65 C185,85 168,97 150,98 C168,105 185,118 185,138 C185,166 150,172 130,152 C132,170 120,185 100,185 C80,185 68,170 70,152 C50,172 15,166 15,138 C15,118 32,105 50,98 C32,97 15,85 15,65 C15,35 50,30 70,48 C68,30 80,15 100,15 Z" />
+</vector>

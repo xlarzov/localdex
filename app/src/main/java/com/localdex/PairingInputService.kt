@@ -129,18 +129,18 @@ class PairingInputService : Service() {
             // recent discovery in case the extras went stale.
             val effectivePort = if (port > 0) port else pairingPort
 
-            Adb.pair(this@PairingInputService, code, effectivePort)
+            Adb.pair(this@PairingInputService, "127.0.0.1", code, effectivePort)
                 .onSuccess {
                     Prefs.setHasPairedBefore(this@PairingInputService)
                     showResultNotification(
-                        title = "Pairing successful",
-                        text = "Tap to return to LocalDex",
+                        title = getString(R.string.pair_success_title),
+                        text = getString(R.string.pair_success_text),
                         icon = android.R.drawable.ic_dialog_info,
                         tappable = true
                     )
                     Toast.makeText(
                         this@PairingInputService,
-                        "Pairing successful!",
+                        getString(R.string.pair_success_toast),
                         Toast.LENGTH_LONG
                     ).show()
                     returnToApp()
@@ -191,18 +191,18 @@ class PairingInputService : Service() {
 
     private fun buildNotification(): Notification {
         val title = when (state) {
-            State.WAITING_FOR_PORT -> "Waiting for the pairing dialog"
-            State.READY -> "Enter pairing code"
-            State.PAIRING -> "Pairing…"
-            State.FAILED -> "Pairing failed"
+            State.WAITING_FOR_PORT -> getString(R.string.pair_wait_dialog)
+            State.READY -> getString(R.string.pair_enter_code)
+            State.PAIRING -> getString(R.string.pair_in_progress)
+            State.FAILED -> getString(R.string.pair_failed)
         }
 
         val summary = when (state) {
             State.WAITING_FOR_PORT ->
-                "Open Wireless debugging and tap \"Pair device with pairing code\"."
-            State.READY -> "Tap Reply and enter the 6-digit code."
-            State.PAIRING -> "Talking to the device."
-            State.FAILED -> failureMessage ?: "Something went wrong."
+                getString(R.string.pair_wait_dialog_hint)
+            State.READY -> getString(R.string.pair_enter_code_hint)
+            State.PAIRING -> getString(R.string.pair_in_progress_hint)
+            State.FAILED -> failureMessage ?: getString(R.string.pair_failed_hint)
         }
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
@@ -224,13 +224,13 @@ class PairingInputService : Service() {
             .setOngoing(state == State.PAIRING)
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
-                "Cancel",
+                getString(R.string.pair_cancel),
                 cancelPendingIntent()
             )
 
         if (state == State.READY || state == State.FAILED) {
             val remoteInput = RemoteInput.Builder(KEY_PAIRING_INPUT)
-                .setLabel("6-digit code")
+                .setLabel(getString(R.string.pair_code_label))
                 .build()
 
             // The port has to ride along in the intent: the service can be killed
@@ -250,7 +250,8 @@ class PairingInputService : Service() {
             builder.addAction(
                 NotificationCompat.Action.Builder(
                     android.R.drawable.ic_input_add,
-                    if (state == State.FAILED) "Retry" else "Reply",
+                    if (state == State.FAILED) getString(R.string.pair_retry)
+                    else getString(R.string.pair_reply),
                     replyPendingIntent
                 )
                     .addRemoteInput(remoteInput)
@@ -319,10 +320,10 @@ class PairingInputService : Service() {
 
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Device pairing",
+            getString(R.string.channel_pairing),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Enter the wireless debugging pairing code"
+            description = getString(R.string.channel_pairing_desc)
             setShowBadge(false)
         }
         notificationManager.createNotificationChannel(channel)
