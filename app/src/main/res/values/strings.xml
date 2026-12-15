@@ -48,6 +48,9 @@
     <string name="codec_auto">Auto</string>
     <string name="auto_value">Auto</string>
     <string name="no_limit_value">No limit</string>
+    <string name="label_audio">Audio output</string>
+    <string name="audio_phone">On the phone</string>
+    <string name="audio_stream">Via the stream</string>
     <string name="status_stopping">Stopping…</string>
     <string name="viewer_screen_content">Screen stream</string>
 

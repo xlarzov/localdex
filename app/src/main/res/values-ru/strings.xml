@@ -48,6 +48,9 @@
     <string name="codec_auto">Авто</string>
     <string name="auto_value">Авто</string>
     <string name="no_limit_value">Без ограничения</string>
+    <string name="label_audio">Вывод звука</string>
+    <string name="audio_phone">На телефоне</string>
+    <string name="audio_stream">Через стрим</string>
     <string name="status_stopping">Останавливаю…</string>
     <string name="viewer_screen_content">Трансляция экрана</string>
 

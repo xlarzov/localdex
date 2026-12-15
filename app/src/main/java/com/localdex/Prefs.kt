@@ -11,6 +11,7 @@ object Prefs {
     private const val KEY_VIDEO_BITRATE = "video_bitrate"
     private const val KEY_MAX_FPS = "max_fps"
     private const val KEY_VIDEO_CODEC = "video_codec"
+    private const val KEY_AUDIO_OUTPUT = "audio_output"
     private const val KEY_REMOTE_ENABLED = "remote_enabled"
     private const val KEY_REMOTE_HOST = "remote_host"
     private const val KEY_REMOTE_ADB_PORT = "remote_adb_port"
@@ -46,6 +47,10 @@ object Prefs {
 
     const val MODE_DEX = "dex"
     const val MODE_MIRROR = "mirror"
+
+    /** Audio output: stay on the phone, or stream it to the viewing device. */
+    const val AUDIO_PHONE = "phone"
+    const val AUDIO_STREAM = "stream"
 
     /** "Maximum" bitrate: the encoder clamps to what it supports. */
     const val MAX_BITRATE = 100_000_000
@@ -138,6 +143,13 @@ object Prefs {
 
     fun setVideoCodec(context: Context, codec: String) {
         prefs(context).edit().putString(KEY_VIDEO_CODEC, codec).apply()
+    }
+
+    fun getAudioOutput(context: Context): String =
+        prefs(context).getString(KEY_AUDIO_OUTPUT, AUDIO_PHONE) ?: AUDIO_PHONE
+
+    fun setAudioOutput(context: Context, output: String) {
+        prefs(context).edit().putString(KEY_AUDIO_OUTPUT, output).apply()
     }
 
     fun isRemoteEnabled(context: Context): Boolean =

@@ -36,6 +36,7 @@ class ScrcpySession(
     private val host: String = LOCAL_HOST,
     private val adbPort: Int = 0,
     private val mode: String = Prefs.MODE_DEX,
+    private val audioOutput: String = Prefs.AUDIO_PHONE,
 ) {
     sealed class State {
         data class Starting(val message: String) : State()
@@ -98,9 +99,12 @@ class ScrcpySession(
     private var manager: AbsAdbConnectionManager? = null
     private var shellStream: AdbStream? = null
     private var videoStream: AdbStream? = null
+    private var audioStream: AdbStream? = null
     private var controlStream: AdbStream? = null
 
     var videoDecoder: VideoDecoder? = null
+        private set
+    var audioDecoder: AudioDecoder? = null
         private set
     var controller: Controller? = null
         private set
@@ -188,10 +192,12 @@ class ScrcpySession(
     /** Closes everything from a failed attempt without emitting a Stopped state. */
     private suspend fun teardownForRetry() {
         videoDecoder?.stop()
+        audioDecoder?.stop()
         controller?.stop()
         videoDecoder = null
+        audioDecoder = null
         controller = null
-        listOf(videoStream, controlStream, shellStream).forEach { stream ->
+        listOf(videoStream, audioStream, controlStream, shellStream).forEach { stream ->
             try {
                 stream?.close()
             } catch (_: Exception) {
@@ -199,6 +205,7 @@ class ScrcpySession(
             }
         }
         videoStream = null
+        audioStream = null
         controlStream = null
         shellStream = null
         try {
@@ -272,13 +279,15 @@ class ScrcpySession(
             maxFps == Prefs.FPS_AUTO -> resolveDeviceRefreshRate(manager) ?: 0
             else -> 0
         }
+        val audioEnabled = audioOutput == Prefs.AUDIO_STREAM
 
         val scid = Random.nextInt(1, Int.MAX_VALUE)
         val scidHex = String.format("%08x", scid)
         val command = buildString {
             append("CLASSPATH=$SERVER_REMOTE_PATH app_process / com.genymobile.scrcpy.Server ")
             append("$SERVER_VERSION scid=$scidHex log_level=info ")
-            append("video=true audio=false control=true ")
+            append("video=true control=true ")
+            if (audioEnabled) append("audio=true audio_codec=aac ") else append("audio=false ")
             if (effectiveBitrate > 0) append("video_bit_rate=$effectiveBitrate ")
             if (effectiveFps > 0) append("max_fps=$effectiveFps ")
             append("video_codec=$codec ")
@@ -302,7 +311,14 @@ class ScrcpySession(
                 val video = connectWithRetry(manager, socketName)
                 videoStream = video
                 checkNotStopped(video)
-                // Same server spawns both sockets; give control the same retry budget
+                // Socket order matters: video, then audio (only when enabled), then
+                // control — the server accepts them in exactly this sequence.
+                if (audioEnabled) {
+                    val audio = connectWithRetry(manager, socketName)
+                    audioStream = audio
+                    checkNotStopped(audio)
+                }
+                // Same server spawns all sockets; give control the same retry budget
                 // as video so a slow start never fails the whole session.
                 val control = connectWithRetry(manager, socketName, retries = CONNECT_RETRIES)
                 controlStream = control
@@ -340,6 +356,17 @@ class ScrcpySession(
         )
         videoDecoder = decoder
         decoder.start()
+
+        audioStream?.let { audio ->
+            try {
+                val audioDec = AudioDecoder(audio.openInputStream())
+                audioDecoder = audioDec
+                audioDec.start()
+            } catch (e: Exception) {
+                // Audio is a bonus: a failed stream must not kill the video session.
+                Log.w(TAG, "Audio decoder failed to start", e)
+            }
+        }
 
         val ctrl = Controller(controlStream!!.openOutputStream(), controlStream!!.openInputStream())
         controller = ctrl
@@ -650,11 +677,12 @@ class ScrcpySession(
 
         scope.launch {
             videoDecoder?.stop()
+            audioDecoder?.stop()
             controller?.stop()
 
             restoreRotation(manager)
 
-            listOf(videoStream, controlStream, shellStream).forEach { stream ->
+            listOf(videoStream, audioStream, controlStream, shellStream).forEach { stream ->
                 try {
                     stream?.close()
                 } catch (e: Exception) {

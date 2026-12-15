@@ -27,6 +27,7 @@ LocalDex creates a hidden second display on your phone, lets Samsung run the DeX
   - **Bitrate**: "Auto", "No limit", 1–1000 Mbps or a custom number
   - **Video codec**: Auto (H265 → H264 → AV1 with automatic fallback), H264, H265, AV1
   - **Orientation**: Auto / Portrait / Landscape — with an explicit choice the phone rotates itself
+  - **Audio output**: "On the phone" (audio stays as usual) or "Via the stream" (the server captures the device's audio and plays it on the viewing device — useful for remote mode and computer viewing)
 - **Remote device**: connect to another phone over Wi-Fi; DeX and Mirror modes
 - Every setting is saved instantly and survives a language switch
 
@@ -89,6 +90,7 @@ The display id `N` is shown on the LocalDex main screen and in the notification 
 ### Connection and reliability
 - Remote device: connect to another phone over Wi-Fi (IP + ADB port), pairing dialog, DeX/Mirror modes
 - Codec fallback chain: H265 → H264 → AV1 — the session restarts with another codec automatically when the phone does not support it
+- Audio output choice: on the phone or via the stream (audio is captured and decoded on the viewing device; an audio failure never affects video)
 - Anti-stuck: if the display does not open within 5 seconds the session restarts itself (up to 2 times) instead of waiting out a minute-long retry loop
 - Fixed auto-orientation: local via WindowManager, remote via dumpsys input (no shell pipes — `exec:` does not support them)
 - Auto resolution/DPI read the device's Override values with a proper fallback
@@ -129,5 +131,5 @@ adb shell settings put global verifier_verify_adb_installs 1
 ## Notes & limitations
 
 - Wireless debugging turns itself off on reboot; LocalDex re-enables it automatically once it holds `WRITE_SECURE_SETTINGS` (see Setup), otherwise flip it on manually in Developer options.
-- Audio stays on the phone (not routed through the session).
+- With audio set to "On the phone" audio is not routed through the session; "Via the stream" adds a low-latency AAC audio stream.
 - One session at a time.

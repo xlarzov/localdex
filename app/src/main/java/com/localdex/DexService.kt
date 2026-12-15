@@ -139,6 +139,7 @@ class DexService : Service() {
                     if (remote) Prefs.getRemoteHost(context) else "127.0.0.1",
                     if (remote) Prefs.getRemoteAdbPort(context) else 0,
                     Prefs.getSessionMode(context),
+                    Prefs.getAudioOutput(context),
                 )
                 ScrcpySession.current = session
                 session.start()

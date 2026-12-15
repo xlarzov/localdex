@@ -49,6 +49,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var rotationGroup: MaterialButtonToggleGroup
     private lateinit var codecGroup: MaterialButtonToggleGroup
     private lateinit var fpsField: AutoCompleteTextView
+    private lateinit var audioLayout: com.google.android.material.textfield.TextInputLayout
+    private lateinit var audioField: AutoCompleteTextView
     private lateinit var bitrateLayout: com.google.android.material.textfield.TextInputLayout
     private lateinit var bitrateField: AutoCompleteTextView
     private lateinit var remoteGroup: View
@@ -84,6 +86,8 @@ class MainActivity : AppCompatActivity() {
         rotationGroup = findViewById(R.id.rotationGroup)
         codecGroup = findViewById(R.id.codecGroup)
         fpsField = findViewById(R.id.fpsField)
+        audioLayout = findViewById(R.id.audioLayout)
+        audioField = findViewById(R.id.audioField)
         bitrateLayout = findViewById(R.id.bitrateLayout)
         bitrateField = findViewById(R.id.bitrateField)
         remoteGroup = findViewById(R.id.remoteGroup)
@@ -266,6 +270,12 @@ class MainActivity : AppCompatActivity() {
                 }
             })
 
+        // Audio output: stay on the phone (as before) or stream to the viewer.
+        val audioPhoneText = getString(R.string.audio_phone)
+        val audioStreamText = getString(R.string.audio_stream)
+        bindDropdown(audioField, listOf(audioPhoneText, audioStreamText),
+            if (Prefs.getAudioOutput(this) == Prefs.AUDIO_STREAM) audioStreamText else audioPhoneText)
+
         // Bitrate: "Auto" = smart cap, "No limit" = uncapped; presets in Mbps, the
         // field stays editable for custom values.
         bindDropdown(bitrateField, listOf(autoText, noLimitText) + BITRATE_PRESETS,
@@ -284,7 +294,7 @@ class MainActivity : AppCompatActivity() {
 
         // Dropdown fields persist on every text change AND in onPause(): activity
         // recreation (locale switch) must never discard an unconfirmed selection.
-        listOf(resolutionField, dpiField, fpsField, bitrateField).forEach { field ->
+        listOf(resolutionField, dpiField, fpsField, bitrateField, audioField).forEach { field ->
             field.addTextChangedListener(autoSaver)
         }
 
@@ -728,6 +738,7 @@ class MainActivity : AppCompatActivity() {
         val dpi = dpiField.text.toString().trim().lowercase()
         val fpsText = fpsField.text.toString().trim()
         val bitrateText = bitrateField.text.toString().trim()
+        val audioText = audioField.text.toString().trim()
 
         var valid = true
         if (!looksAuto(resolution) && !Regex("\\d{3,4}x\\d{3,4}").matches(resolution)) {
@@ -778,6 +789,13 @@ class MainActivity : AppCompatActivity() {
                 bitrateMbps != null && bitrateMbps in 1..1000 -> bitrateMbps * 1_000_000
                 else -> Prefs.BITRATE_AUTO
             }
+        )
+        val audioStreamLabel = getString(R.string.audio_stream)
+        Prefs.setAudioOutput(
+            this,
+            if (audioText.equals(audioStreamLabel, true) || audioText.equals("stream", true) ||
+                audioText.equals("стрим", true)
+            ) Prefs.AUDIO_STREAM else Prefs.AUDIO_PHONE
         )
         return true
     }
