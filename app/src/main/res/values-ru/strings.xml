@@ -120,6 +120,7 @@
     <string name="starting_preparing_display">Подготовка дисплея…</string>
     <string name="starting_waiting_display">Ожидание дисплея…</string>
     <string name="starting_codec_fallback">Кодек не поддерживается, пробую %1$s…</string>
+    <string name="starting_retry">Дисплей завис, перезапускаю…</string>
     <string name="err_adb_not_connected">Не удалось подключиться к ADB. Включена ли беспроводная отладка и выполнено ли сопряжение?</string>
     <string name="err_display_not_started">Дисплей не запустился. Ответ сервера:\n%1$s</string>
     <string name="err_video_ended">Видеопоток прерван: %1$s</string>

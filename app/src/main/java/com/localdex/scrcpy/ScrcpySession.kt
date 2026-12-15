@@ -48,6 +48,9 @@ class ScrcpySession(
         object UserStop : Outcome()
         data class Fatal(val message: String) : Outcome()
         data class CodecUnsupported(val message: String) : Outcome()
+
+        /** The display did not come up in time: restart the whole session. */
+        data class Restart(val message: String) : Outcome()
     }
 
     companion object {
@@ -61,6 +64,16 @@ class ScrcpySession(
 
         private const val CONNECT_RETRIES = 40
         private const val CONNECT_RETRY_DELAY_MS = 250L
+
+        /**
+         * If the virtual display has not opened its sockets within this window, the
+         * server is usually stuck in a bad state — a fresh start is faster than
+         * waiting out the long retry loop.
+         */
+        private const val DISPLAY_CONNECT_TIMEOUT_MS = 5_000L
+
+        /** How many times a stuck display start may be auto-restarted. */
+        private const val MAX_DISPLAY_RESTARTS = 2
 
         /**
          * Auto codec: prefer H265 (better quality/bitrate), fall back to the
@@ -122,38 +135,52 @@ class ScrcpySession(
         scope.launch {
             // Auto codec walks the fallback chain; an explicit codec is used as-is.
             val chain = if (videoCodec.isBlank()) AUTO_CODEC_CHAIN else listOf(videoCodec)
-            for ((index, codec) in chain.withIndex()) {
-                if (index > 0) {
-                    setStarting(
-                        context.getString(R.string.starting_codec_fallback, codec.uppercase())
-                    )
-                }
-                val outcome = try {
-                    runSession(codec)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.e(TAG, "Session failed", e)
-                    Outcome.Fatal(errorForUser(e))
-                }
-                when (outcome) {
-                    is Outcome.CodecUnsupported -> {
-                        Log.w(TAG, "Codec $codec not supported: ${outcome.message}")
-                        if (index == chain.lastIndex) {
+            var restarts = 0
+            attempt@ while (true) {
+                for ((index, codec) in chain.withIndex()) {
+                    if (index > 0) {
+                        setStarting(
+                            context.getString(R.string.starting_codec_fallback, codec.uppercase())
+                        )
+                    }
+                    val outcome = try {
+                        runSession(codec)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Session failed", e)
+                        Outcome.Fatal(errorForUser(e))
+                    }
+                    when (outcome) {
+                        is Outcome.CodecUnsupported -> {
+                            Log.w(TAG, "Codec $codec not supported: ${outcome.message}")
+                            if (index == chain.lastIndex) {
+                                stop(outcome.message)
+                                return@launch
+                            }
+                            teardownForRetry()
+                        }
+                        is Outcome.Restart -> {
+                            Log.w(TAG, "Display start timed out (${outcome.message})")
+                            if (restarts++ >= MAX_DISPLAY_RESTARTS) {
+                                stop(outcome.message)
+                                return@launch
+                            }
+                            setStarting(context.getString(R.string.starting_retry))
+                            teardownForRetry()
+                            continue@attempt
+                        }
+                        is Outcome.Fatal -> {
                             stop(outcome.message)
                             return@launch
                         }
-                        teardownForRetry()
-                    }
-                    is Outcome.Fatal -> {
-                        stop(outcome.message)
-                        return@launch
-                    }
-                    Outcome.UserStop -> {
-                        stop(null)
-                        return@launch
+                        Outcome.UserStop -> {
+                            stop(null)
+                            return@launch
+                        }
                     }
                 }
+                break
             }
         }
     }
@@ -270,17 +297,18 @@ class ScrcpySession(
 
         setStarting(context.getString(R.string.starting_waiting_display))
         val socketName = "localabstract:scrcpy_$scidHex"
-        val video: AdbStream
-        val control: AdbStream
-        try {
-            video = connectWithRetry(manager, socketName)
-            videoStream = video
-            checkNotStopped(video)
-            // Same server spawns both sockets; give control the same retry budget as
-            // video so a slow start never fails the whole session.
-            control = connectWithRetry(manager, socketName, retries = CONNECT_RETRIES)
-            controlStream = control
-            checkNotStopped(control)
+        val connectedInTime = try {
+            withTimeoutOrNull(DISPLAY_CONNECT_TIMEOUT_MS) {
+                val video = connectWithRetry(manager, socketName)
+                videoStream = video
+                checkNotStopped(video)
+                // Same server spawns both sockets; give control the same retry budget
+                // as video so a slow start never fails the whole session.
+                val control = connectWithRetry(manager, socketName, retries = CONNECT_RETRIES)
+                controlStream = control
+                checkNotStopped(control)
+                true
+            } == true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -288,9 +316,15 @@ class ScrcpySession(
             // (e.g. no H265 encoder); its log decides between retry and fatal.
             return serverOutcomeFromLog(fallback = errorForUser(e))
         }
+        if (!connectedInTime) {
+            if (stopped.get()) return Outcome.UserStop
+            // Stuck start: tear everything down and let the caller run a fresh
+            // session instead of waiting out the long retry loop.
+            return Outcome.Restart(context.getString(R.string.err_display_not_started, serverLogTail()))
+        }
 
         val decoder = VideoDecoder(
-            input = video.openInputStream(),
+            input = videoStream!!.openInputStream(),
             codecName = codec,
             onVideoSize = { w, h ->
                 videoWidth = w
@@ -307,7 +341,7 @@ class ScrcpySession(
         videoDecoder = decoder
         decoder.start()
 
-        val ctrl = Controller(control.openOutputStream(), control.openInputStream())
+        val ctrl = Controller(controlStream!!.openOutputStream(), controlStream!!.openInputStream())
         controller = ctrl
         ctrl.start()
 

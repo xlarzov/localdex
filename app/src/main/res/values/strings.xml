@@ -120,6 +120,7 @@
     <string name="starting_preparing_display">Preparing display…</string>
     <string name="starting_waiting_display">Waiting for display…</string>
     <string name="starting_codec_fallback">Codec not supported, trying %1$s…</string>
+    <string name="starting_retry">Display is stuck, restarting…</string>
     <string name="err_adb_not_connected">Could not connect to ADB. Is wireless debugging on and paired?</string>
     <string name="err_display_not_started">The display did not start. Server said:\n%1$s</string>
     <string name="err_video_ended">Video stream ended: %1$s</string>
